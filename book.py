@@ -131,10 +131,10 @@ def dismiss_cookies(page):
 def login(page, email, password):
     page.goto(LOCATION_URL, wait_until="domcontentloaded")
     dismiss_cookies(page)
-    page.locator("button:visible, a:visible, [role=button]:visible").filter(has_text=re.compile(r"^\s*log ?in\s*$", re.I)).first.click()
-    page.wait_for_timeout(1500); dlg = page.locator("[role=dialog]").last if page.locator("[role=dialog]").count() else page
+    page.wait_for_timeout(2000); page.locator("button:visible, a:visible, [role=button]:visible").filter(has_text=re.compile(r"^\s*log ?in\s*$", re.I)).first.dispatch_event("click")
+    page.wait_for_timeout(2500); dd = page.locator("[role=dialog]").filter(has=page.locator("input:visible")); dlg = dd.last if dd.count() else page
     box = dlg.locator('input[type=email]:visible, input[autocomplete=email]:visible, input[autocomplete=username]:visible, input[name*=email i]:visible, input[type=text]:visible').first; box.wait_for(timeout=20000); box.fill(email)
-    pw = dlg.locator("input[type=password]:visible"); (pw.count() or dlg.get_by_role("button", name=re.compile(r"^\s*(continue|next|log ?in|sign ?in)\s*$", re.I)).last.click()); pw.first.wait_for(timeout=20000); pw.first.fill(password)
+    pw = dlg.locator("input[type=password]:visible"); (pw.count() or box.press("Enter")); pw.first.wait_for(timeout=20000); pw.first.fill(password)
     pw.first.press("Enter")
     try:
         page.locator('a[href="/app/fast-track"], button:has-text("Bookings")').first.wait_for(timeout=25000)
