@@ -152,7 +152,7 @@ def page_excerpt(page, n=500):
         }""")
     except Exception as e:
         txt = f"(couldn't read page: {e})"
-    return f"[{page.url}] (page text not logged: public repo, {len(txt)} chars)"
+    return f"[{page.url}] buttons={[b.strip()[:30] for b in page.locator('button, [role=button], a').all_inner_texts() if b.strip()][:40]} inputs={page.locator('input:visible').count()}"
 
 
 def my_booking_dates(page):
