@@ -131,7 +131,7 @@ def dismiss_cookies(page):
 def login(page, email, password):
     page.goto(LOCATION_URL, wait_until="domcontentloaded")
     dismiss_cookies(page)
-    page.get_by_role("button", name="Log in").first.click()
+    page.locator("button:visible, a:visible, [role=button]:visible").filter(has_text=re.compile(r"^\s*log ?in\s*$", re.I)).first.click()
     page.wait_for_timeout(1500); dlg = page.locator("[role=dialog]").last if page.locator("[role=dialog]").count() else page
     box = dlg.locator('input[type=email]:visible, input[autocomplete=email]:visible, input[autocomplete=username]:visible, input[name*=email i]:visible, input[type=text]:visible').first; box.wait_for(timeout=20000); box.fill(email)
     pw = dlg.locator("input[type=password]:visible"); (pw.count() or dlg.get_by_role("button", name=re.compile(r"^\s*(continue|next|log ?in|sign ?in)\s*$", re.I)).last.click()); pw.first.wait_for(timeout=20000); pw.first.fill(password)
@@ -152,7 +152,7 @@ def page_excerpt(page, n=500):
         }""")
     except Exception as e:
         txt = f"(couldn't read page: {e})"
-    return f"[{page.url}] buttons={[b.strip()[:30] for b in page.locator('button, [role=button], a').all_inner_texts() if b.strip()][:40]} inputs={page.locator('input:visible').count()}"
+    return f"[{page.url}] buttons={[b.strip()[:25] for b in page.locator('button:visible').all_inner_texts() if b.strip()][:8]} inputs={page.locator('input:visible').count()}"
 
 
 def my_booking_dates(page):
